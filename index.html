@@ -37,6 +37,9 @@ small{color:#aabbd0;line-height:1.8}
  align-items:center;
  perspective:850px;
  overflow:hidden;
+ touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
 }
 
 .world{
@@ -64,7 +67,6 @@ small{color:#aabbd0;line-height:1.8}
  transform-style:preserve-3d;
 }
 
-/* 外側立體面 */
 .side{
  position:absolute;
  width:42px;
@@ -77,7 +79,6 @@ small{color:#aabbd0;line-height:1.8}
  backface-visibility:hidden;
 }
 
-/* 六個方向 */
 .front{transform:translateZ(21px)}
 .back{transform:rotateY(180deg) translateZ(21px)}
 .right{transform:rotateY(90deg) translateZ(21px)}
@@ -85,7 +86,6 @@ small{color:#aabbd0;line-height:1.8}
 .top{transform:rotateX(90deg) translateZ(21px)}
 .bottom{transform:rotateX(-90deg) translateZ(21px)}
 
-/* 彩色貼紙 */
 .sticker{
  width:36px;
  height:36px;
@@ -94,14 +94,12 @@ small{color:#aabbd0;line-height:1.8}
  box-shadow:inset 0 0 2px rgba(255,255,255,.3);
 }
 
-/* =================================
-   手機左手專用觸控旋轉區
-================================= */
+/* 左手旋轉區 */
 
 .touch-area{
  width:175px;
  max-width:48%;
- height:105px;
+ height:100px;
  margin:8px auto 5px 0;
  border:2px solid #24c88a;
  border-radius:14px;
@@ -111,13 +109,9 @@ small{color:#aabbd0;line-height:1.8}
  align-items:center;
  justify-content:center;
  gap:5px;
- cursor:grab;
-
- /* 禁止手機將觸控解讀成捲動畫面 */
  touch-action:none;
  user-select:none;
  -webkit-user-select:none;
- -webkit-touch-callout:none;
 }
 
 .touch-area.active{
@@ -127,14 +121,11 @@ small{color:#aabbd0;line-height:1.8}
 
 .touch-area .arrows{
  font-size:29px;
- line-height:1.2;
  color:#5ee1a5;
- letter-spacing:8px;
 }
 
 .touch-area .touch-text{
  font-size:13px;
- color:white;
  font-weight:bold;
 }
 
@@ -219,7 +210,7 @@ button:disabled{opacity:.45}
  .scene{height:280px}
  .moves{gap:5px}
  .moves button{font-size:13px;padding:12px 1px}
- .touch-area{height:95px}
+ .touch-area{height:90px}
 }
 </style>
 </head>
@@ -236,19 +227,18 @@ button:disabled{opacity:.45}
   <div class="world" id="world"></div>
  </div>
 
- <small>下方綠色區域：左手按住滑動，旋轉整顆方塊</small>
+ <small>右手：直接在魔方表面滑動，轉動對應的一層</small>
 
- <!-- 左手專用觸控區 -->
  <div class="touch-area" id="touchArea">
   <div class="arrows">↔ ↕</div>
   <div class="touch-text">✋ 按住並滑動</div>
-  <div class="touch-sub">左手旋轉控制區</div>
+  <div class="touch-sub">左手旋轉整顆魔方</div>
  </div>
 
 </div>
 
 <div class="move-title">手動轉動魔術方塊</div>
-<small>使用下方按鈕，實際轉動對應的方塊層</small>
+<small>也可以使用下方按鈕操作</small>
 
 <div class="moves" id="moves"></div>
 
@@ -496,12 +486,15 @@ function addCubie(p,parent){
   }
 
   if(axis===-1)continue;
-
   if(p.pos[axis]!==sign)continue;
 
   const side=document.createElement("div");
 
   side.className="side "+faceClass[key];
+
+  // 記錄這個面，供右手觸控辨識
+  side.dataset.face=key;
+
   side.style.background="#111820";
 
   const color=p.stickers[key];
@@ -542,7 +535,7 @@ function render(){
 
 
 /* =====================================
-   6. 視角旋轉
+   6. 整顆魔方視角
 ===================================== */
 
 function camera(){
@@ -553,11 +546,8 @@ function camera(){
 
 
 /* =====================================
-   7. 手機觸控旋轉控制
+   7. 左手旋轉整顆魔方
 ===================================== */
-
-// 只允許在綠色控制區旋轉
-// 不影響下方18個轉動按鈕
 
 let dragging=false;
 let activePointer=null;
@@ -581,7 +571,6 @@ touchArea.addEventListener("pointerdown",e=>{
 
  touchArea.classList.add("active");
 
- // 讓手指離開控制區時仍能持續接收事件
  touchArea.setPointerCapture(e.pointerId);
 
 });
@@ -589,19 +578,12 @@ touchArea.addEventListener("pointerdown",e=>{
 touchArea.addEventListener("pointermove",e=>{
 
  if(!dragging)return;
-
  if(e.pointerId!==activePointer)return;
 
  e.preventDefault();
 
- const deltaX=e.clientX-lastX;
- const deltaY=e.clientY-lastY;
-
- // 左右滑動：左右旋轉
- cameraY+=deltaX*SENSITIVITY;
-
- // 上下滑動：上下旋轉
- cameraX-=deltaY*SENSITIVITY;
+ cameraY+=(e.clientX-lastX)*SENSITIVITY;
+ cameraX-=(e.clientY-lastY)*SENSITIVITY;
 
  lastX=e.clientX;
  lastY=e.clientY;
@@ -619,23 +601,176 @@ function stopDragging(){
 
 }
 
-touchArea.addEventListener("pointerup",e=>{
+touchArea.addEventListener("pointerup",stopDragging);
+touchArea.addEventListener("pointercancel",stopDragging);
+touchArea.addEventListener("lostpointercapture",stopDragging);
 
- if(e.pointerId!==activePointer)return;
 
- stopDragging();
+/* =====================================
+   8. 右手直接在魔方上轉動
+===================================== */
+
+// 手指按下時，記錄觸碰的面
+let cubePointer=null;
+let cubeStartX=0;
+let cubeStartY=0;
+let touchedFace=null;
+
+const SWIPE_THRESHOLD=16;
+
+// 計算某個面的螢幕中心
+function getFaceCenter(face){
+
+ const sides=world.querySelectorAll(
+  '.side[data-face="'+face+'"]'
+ );
+
+ if(!sides.length)return null;
+
+ let x=0;
+ let y=0;
+ let count=0;
+
+ sides.forEach(el=>{
+
+  const r=el.getBoundingClientRect();
+
+  x+=r.left+r.width/2;
+  y+=r.top+r.height/2;
+
+  count++;
+
+ });
+
+ return {
+  x:x/count,
+  y:y/count
+ };
+}
+
+
+// 計算面朝向觀察者的方向
+function getFaceFacing(face){
+
+ const n=normals[face];
+
+ const ry=cameraY*Math.PI/180;
+ const rx=cameraX*Math.PI/180;
+
+ // 先旋轉Y軸
+ const x1=Math.cos(ry)*n[0]+Math.sin(ry)*n[2];
+ const y1=n[1];
+ const z1=-Math.sin(ry)*n[0]+Math.cos(ry)*n[2];
+
+ // 再旋轉X軸
+ const z2=Math.sin(rx)*y1+Math.cos(rx)*z1;
+
+ return z2>=0?1:-1;
+}
+
+
+// 根據手指滑動方向判斷順逆時針
+function getTurnDirection(face,startX,startY,dx,dy){
+
+ const center=getFaceCenter(face);
+
+ if(!center){
+
+  return dx+dy>0?"'":"";
+ }
+
+ const rx=startX-center.x;
+ const ry=startY-center.y;
+
+ // 二維叉積：判斷手指移動方向
+ const cross=rx*dy-ry*dx;
+
+ let direction;
+
+ if(Math.abs(cross)>12){
+
+  direction=cross>0?1:-1;
+
+ }else{
+
+  // 靠近面中心時，以滑動方向作為備用判斷
+  direction=Math.abs(dx)>Math.abs(dy)
+   ?(dx>0?1:-1)
+   :(dy>0?1:-1);
+
+ }
+
+ // 修正背面朝向造成的順逆時針差異
+ direction*=getFaceFacing(face);
+
+ return direction>0?"":"'";
+}
+
+
+// 觸控開始：確認手指碰到哪一面
+scene.addEventListener("pointerdown",e=>{
+
+ if(busy)return;
+
+ const target=e.target.closest(".side");
+
+ if(!target)return;
+
+ e.preventDefault();
+
+ touchedFace=target.dataset.face;
+
+ cubePointer=e.pointerId;
+
+ cubeStartX=e.clientX;
+ cubeStartY=e.clientY;
+
+ scene.setPointerCapture(e.pointerId);
 
 });
 
-touchArea.addEventListener("pointercancel",stopDragging);
 
-touchArea.addEventListener("lostpointercapture",()=>{
- stopDragging();
+// 手指滑動結束：判斷並執行轉動
+scene.addEventListener("pointerup",e=>{
+
+ if(cubePointer!==e.pointerId)return;
+
+ const dx=e.clientX-cubeStartX;
+ const dy=e.clientY-cubeStartY;
+
+ const face=touchedFace;
+
+ cubePointer=null;
+ touchedFace=null;
+
+ if(!face)return;
+
+ // 太短的滑動不執行轉動
+ if(Math.hypot(dx,dy)<SWIPE_THRESHOLD)return;
+
+ const direction=getTurnDirection(
+  face,
+  cubeStartX,
+  cubeStartY,
+  dx,
+  dy
+ );
+
+ // 組合轉動指令
+ const move=face+direction;
+
+ turn(move);
+
+});
+
+scene.addEventListener("pointercancel",()=>{
+ cubePointer=null;
+ touchedFace=null;
 });
 
 
 /* =====================================
-   8. 轉動設定
+   9. 轉動設定
 ===================================== */
 
 function moveInfo(move){
@@ -676,7 +811,7 @@ function moveInfo(move){
 
 
 /* =====================================
-   9. 更新小方塊資料
+   10. 更新小方塊資料
 ===================================== */
 
 function applyMove(move){
@@ -697,8 +832,7 @@ function applyMove(move){
 
    p.ori=multiply(m,p.ori);
 
-   // 不修改原始顏色
-   // 不重新分配貼紙
+   // 不修改原始貼紙顏色
 
   }
 
@@ -707,7 +841,7 @@ function applyMove(move){
 
 
 /* =====================================
-   10. 轉動動畫
+   11. 轉動動畫
 ===================================== */
 
 function animateMove(move){
@@ -789,7 +923,7 @@ function animateMove(move){
 
 
 /* =====================================
-   11. 計時功能
+   12. 計時功能
 ===================================== */
 
 function startTimer(){
@@ -831,7 +965,7 @@ function update(){
 
 
 /* =====================================
-   12. 按鈕控制
+   13. 按鈕控制
 ===================================== */
 
 function buttonsDisabled(value){
@@ -843,7 +977,7 @@ function buttonsDisabled(value){
 
 
 /* =====================================
-   13. 隨機打亂
+   14. 隨機打亂
 ===================================== */
 
 const moveNames=["U","D","R","L","F","B"];
@@ -877,7 +1011,9 @@ async function shuffle(){
  if(busy)return;
 
  busy=true;
+
  stopDragging();
+
  buttonsDisabled(true);
 
  stopTimer();
@@ -910,7 +1046,7 @@ async function shuffle(){
 
 
 /* =====================================
-   14. 手動轉動
+   15. 手動轉動
 ===================================== */
 
 async function turn(move){
@@ -918,6 +1054,7 @@ async function turn(move){
  if(busy)return;
 
  busy=true;
+
  buttonsDisabled(true);
 
  startTimer();
@@ -934,12 +1071,13 @@ async function turn(move){
   "已轉動 "+move;
 
  busy=false;
+
  buttonsDisabled(false);
 }
 
 
 /* =====================================
-   15. 復原
+   16. 復原
 ===================================== */
 
 function inverse(move){
@@ -958,6 +1096,7 @@ async function undo(){
  const m=history.pop();
 
  busy=true;
+
  buttonsDisabled(true);
 
  await animateMove(inverse(m));
@@ -970,12 +1109,13 @@ async function undo(){
   "已復原 "+m;
 
  busy=false;
+
  buttonsDisabled(false);
 }
 
 
 /* =====================================
-   16. 重新開始
+   17. 重新開始
 ===================================== */
 
 function reset(){
@@ -983,6 +1123,7 @@ function reset(){
  if(busy)return;
 
  busy=true;
+
  buttonsDisabled(true);
 
  stopDragging();
@@ -1007,12 +1148,13 @@ function reset(){
   "已恢復本次打亂狀態。";
 
  busy=false;
+
  buttonsDisabled(false);
 }
 
 
 /* =====================================
-   17. 完成計時
+   18. 完成計時
 ===================================== */
 
 function finish(){
@@ -1028,7 +1170,7 @@ function finish(){
 
 
 /* =====================================
-   18. 建立18個操作按鈕
+   19. 建立18個操作按鈕
 ===================================== */
 
 const moveArea=document.getElementById("moves");
@@ -1053,7 +1195,7 @@ const moveArea=document.getElementById("moves");
 
 
 /* =====================================
-   19. 事件
+   20. 事件
 ===================================== */
 
 document.getElementById("shuffle").onclick=shuffle;
@@ -1063,7 +1205,7 @@ document.getElementById("finish").onclick=finish;
 
 
 /* =====================================
-   20. 啟動
+   21. 啟動
 ===================================== */
 
 createPieces();
