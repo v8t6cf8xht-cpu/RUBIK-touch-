@@ -1,0 +1,1077 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 魔術方塊挑戰</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:15px;
+ background:#111827;
+ color:white;
+ font-family:Arial,"Microsoft JhengHei",sans-serif;
+ text-align:center;
+}
+
+main{max-width:550px;margin:auto}
+h1{font-size:26px;margin:12px 0 5px}
+small{color:#aabbd0;line-height:1.8}
+
+.panel{
+ background:#243247;
+ border-radius:15px;
+ padding:15px;
+ margin:12px 0;
+}
+
+.scene{
+ width:100%;
+ height:310px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ perspective:850px;
+ overflow:hidden;
+}
+
+.world{
+ width:0;
+ height:0;
+ position:relative;
+ transform-style:preserve-3d;
+}
+
+.layer{
+ position:absolute;
+ width:0;
+ height:0;
+ transform-style:preserve-3d;
+ transform-origin:0 0 0;
+ transition:transform .35s ease;
+}
+
+.cubie{
+ position:absolute;
+ width:42px;
+ height:42px;
+ left:-21px;
+ top:-21px;
+ transform-style:preserve-3d;
+}
+
+/* 外側立體面 */
+.side{
+ position:absolute;
+ width:42px;
+ height:42px;
+ background:#111820;
+ border:1px solid #080d14;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ backface-visibility:hidden;
+}
+
+/* 六個方向 */
+.front{transform:translateZ(21px)}
+.back{transform:rotateY(180deg) translateZ(21px)}
+.right{transform:rotateY(90deg) translateZ(21px)}
+.left{transform:rotateY(-90deg) translateZ(21px)}
+.top{transform:rotateX(90deg) translateZ(21px)}
+.bottom{transform:rotateX(-90deg) translateZ(21px)}
+
+/* 彩色貼紙 */
+.sticker{
+ width:36px;
+ height:36px;
+ border-radius:4px;
+ border:1px solid rgba(0,0,0,.35);
+ box-shadow:inset 0 0 2px rgba(255,255,255,.3);
+}
+
+/* =================================
+   手機左手專用觸控旋轉區
+================================= */
+
+.touch-area{
+ width:175px;
+ max-width:48%;
+ height:105px;
+ margin:8px auto 5px 0;
+ border:2px solid #24c88a;
+ border-radius:14px;
+ background:#172b3b;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ cursor:grab;
+
+ /* 禁止手機將觸控解讀成捲動畫面 */
+ touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
+ -webkit-touch-callout:none;
+}
+
+.touch-area.active{
+ background:#145c50;
+ border-color:#72ffc2;
+}
+
+.touch-area .arrows{
+ font-size:29px;
+ line-height:1.2;
+ color:#5ee1a5;
+ letter-spacing:8px;
+}
+
+.touch-area .touch-text{
+ font-size:13px;
+ color:white;
+ font-weight:bold;
+}
+
+.touch-area .touch-sub{
+ font-size:10px;
+ color:#aabbd0;
+}
+
+.stats{
+ display:flex;
+ gap:10px;
+}
+
+.stat{
+ flex:1;
+ background:#34465e;
+ padding:12px;
+ border-radius:10px;
+}
+
+.stat strong{
+ display:block;
+ color:#5ee1ff;
+ font-size:25px;
+ margin-top:5px;
+}
+
+.buttons{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin:12px 0;
+}
+
+button{
+ border:0;
+ border-radius:9px;
+ padding:13px 8px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+ touch-action:manipulation;
+}
+
+button:disabled{opacity:.45}
+
+.shuffle{background:#13a66c;color:white}
+.reset{background:#e5a33b;color:black}
+.undo{background:#596b83;color:white}
+.finish{background:#3988ed;color:white}
+
+.move-title{
+ color:#5ee1ff;
+ margin:20px 0 10px;
+ font-weight:bold;
+}
+
+.moves{
+ display:grid;
+ grid-template-columns:repeat(6,1fr);
+ gap:7px;
+}
+
+.moves button{
+ background:#3a506c;
+ color:white;
+ padding:13px 2px;
+}
+
+#formula{
+ line-height:1.9;
+ overflow-wrap:anywhere;
+}
+
+#msg{
+ color:#ffd16d;
+ min-height:25px;
+ margin:10px;
+}
+
+@media(max-width:380px){
+ .scene{height:280px}
+ .moves{gap:5px}
+ .moves button{font-size:13px;padding:12px 1px}
+ .touch-area{height:95px}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>🧩 3D 魔術方塊</h1>
+<small>3 × 3 × 3 RUBIK'S CUBE</small>
+
+<div class="panel">
+
+ <div class="scene" id="scene">
+  <div class="world" id="world"></div>
+ </div>
+
+ <small>下方綠色區域：左手按住滑動，旋轉整顆方塊</small>
+
+ <!-- 左手專用觸控區 -->
+ <div class="touch-area" id="touchArea">
+  <div class="arrows">↔ ↕</div>
+  <div class="touch-text">✋ 按住並滑動</div>
+  <div class="touch-sub">左手旋轉控制區</div>
+ </div>
+
+</div>
+
+<div class="move-title">手動轉動魔術方塊</div>
+<small>使用下方按鈕，實際轉動對應的方塊層</small>
+
+<div class="moves" id="moves"></div>
+
+<div class="stats" style="margin-top:15px">
+ <div class="stat">
+  步數
+  <strong id="steps">0</strong>
+ </div>
+ <div class="stat">
+  計時
+  <strong id="timer">00:00</strong>
+ </div>
+</div>
+
+<div class="panel" style="text-align:left">
+ <b style="color:#5ee1ff">🎲 隨機打亂公式</b>
+ <div id="formula">準備中...</div>
+</div>
+
+<div class="buttons">
+ <button class="shuffle" id="shuffle">🎲 隨機打亂</button>
+ <button class="reset" id="reset">↻ 重新開始</button>
+ <button class="undo" id="undo">↶ 復原一步</button>
+ <button class="finish" id="finish">✓ 完成計時</button>
+</div>
+
+<div id="msg">準備開始挑戰！</div>
+
+</main>
+
+<script>
+
+/* =====================================
+   1. 基本設定
+===================================== */
+
+const GAP=42;
+
+const colors={
+ U:"#ffffff",
+ D:"#f5df00",
+ R:"#e53935",
+ L:"#ff8c00",
+ F:"#00b85a",
+ B:"#075bd5"
+};
+
+const normals={
+ U:[0,1,0],
+ D:[0,-1,0],
+ R:[1,0,0],
+ L:[-1,0,0],
+ F:[0,0,1],
+ B:[0,0,-1]
+};
+
+const faceClass={
+ U:"top",
+ D:"bottom",
+ R:"right",
+ L:"left",
+ F:"front",
+ B:"back"
+};
+
+const faceList=["U","D","R","L","F","B"];
+
+let pieces=[];
+
+let cameraX=-25;
+let cameraY=35;
+
+let scramble=[];
+let history=[];
+
+let steps=0;
+let seconds=0;
+let timer=null;
+let started=false;
+let busy=false;
+
+const world=document.getElementById("world");
+const scene=document.getElementById("scene");
+const touchArea=document.getElementById("touchArea");
+
+
+/* =====================================
+   2. 矩陣運算
+===================================== */
+
+function identity(){
+ return [
+  1,0,0,
+  0,1,0,
+  0,0,1
+ ];
+}
+
+function multiply(a,b){
+
+ const c=Array(9).fill(0);
+
+ for(let r=0;r<3;r++){
+  for(let col=0;col<3;col++){
+   for(let k=0;k<3;k++){
+    c[r*3+col]+=a[r*3+k]*b[k*3+col];
+   }
+  }
+ }
+
+ return c;
+}
+
+function rotation(axis,angle){
+
+ const a=angle*Math.PI/180;
+
+ const c=Math.round(Math.cos(a));
+ const s=Math.round(Math.sin(a));
+
+ if(axis==="x"){
+  return [
+   1,0,0,
+   0,c,-s,
+   0,s,c
+  ];
+ }
+
+ if(axis==="y"){
+  return [
+   c,0,s,
+   0,1,0,
+   -s,0,c
+  ];
+ }
+
+ return [
+  c,-s,0,
+  s,c,0,
+  0,0,1
+ ];
+}
+
+function vector(m,v){
+
+ return [
+  m[0]*v[0]+m[1]*v[1]+m[2]*v[2],
+  m[3]*v[0]+m[4]*v[1]+m[5]*v[2],
+  m[6]*v[0]+m[7]*v[1]+m[8]*v[2]
+ ];
+}
+
+function clean(v){
+ return v.map(n=>Math.round(n));
+}
+
+function cssMatrix(m){
+
+ const sign=[1,-1,1];
+ const n=Array(9).fill(0);
+
+ for(let r=0;r<3;r++){
+  for(let c=0;c<3;c++){
+   n[r*3+c]=m[r*3+c]*sign[r]*sign[c];
+  }
+ }
+
+ return `matrix3d(
+ ${n[0]},${n[3]},${n[6]},0,
+ ${n[1]},${n[4]},${n[7]},0,
+ ${n[2]},${n[5]},${n[8]},0,
+ 0,0,0,1
+ )`;
+}
+
+
+/* =====================================
+   3. 建立27個小方塊
+===================================== */
+
+function createPieces(){
+
+ pieces=[];
+
+ for(let x=-1;x<=1;x++){
+  for(let y=-1;y<=1;y++){
+   for(let z=-1;z<=1;z++){
+
+    const stickers={};
+
+    if(y===1)stickers.U=colors.U;
+    if(y===-1)stickers.D=colors.D;
+
+    if(x===1)stickers.R=colors.R;
+    if(x===-1)stickers.L=colors.L;
+
+    if(z===1)stickers.F=colors.F;
+    if(z===-1)stickers.B=colors.B;
+
+    pieces.push({
+     pos:[x,y,z],
+     ori:identity(),
+     stickers:stickers
+    });
+
+   }
+  }
+ }
+}
+
+
+/* =====================================
+   4. 建立單一小方塊
+===================================== */
+
+function addCubie(p,parent){
+
+ const cubie=document.createElement("div");
+ cubie.className="cubie";
+
+ cubie.style.transform=
+  `translate3d(
+   ${p.pos[0]*GAP}px,
+   ${-p.pos[1]*GAP}px,
+   ${p.pos[2]*GAP}px
+  ) ${cssMatrix(p.ori)}`;
+
+ for(const key of faceList){
+
+  const originalNormal=normals[key];
+
+  const worldNormal=clean(
+   vector(p.ori,originalNormal)
+  );
+
+  let axis=-1;
+  let sign=0;
+
+  for(let i=0;i<3;i++){
+   if(worldNormal[i]!==0){
+    axis=i;
+    sign=worldNormal[i];
+    break;
+   }
+  }
+
+  if(axis===-1)continue;
+
+  if(p.pos[axis]!==sign)continue;
+
+  const side=document.createElement("div");
+
+  side.className="side "+faceClass[key];
+  side.style.background="#111820";
+
+  const color=p.stickers[key];
+
+  if(color){
+
+   const sticker=document.createElement("div");
+
+   sticker.className="sticker";
+   sticker.style.background=color;
+
+   side.appendChild(sticker);
+
+  }
+
+  cubie.appendChild(side);
+
+ }
+
+ parent.appendChild(cubie);
+}
+
+
+/* =====================================
+   5. 繪製魔術方塊
+===================================== */
+
+function render(){
+
+ world.innerHTML="";
+
+ pieces.forEach(p=>{
+  addCubie(p,world);
+ });
+
+ camera();
+}
+
+
+/* =====================================
+   6. 視角旋轉
+===================================== */
+
+function camera(){
+
+ world.style.transform=
+  `rotateX(${cameraX}deg) rotateY(${cameraY}deg)`;
+}
+
+
+/* =====================================
+   7. 手機觸控旋轉控制
+===================================== */
+
+// 只允許在綠色控制區旋轉
+// 不影響下方18個轉動按鈕
+
+let dragging=false;
+let activePointer=null;
+
+let lastX=0;
+let lastY=0;
+
+const SENSITIVITY=0.7;
+
+touchArea.addEventListener("pointerdown",e=>{
+
+ if(busy)return;
+
+ e.preventDefault();
+
+ dragging=true;
+ activePointer=e.pointerId;
+
+ lastX=e.clientX;
+ lastY=e.clientY;
+
+ touchArea.classList.add("active");
+
+ // 讓手指離開控制區時仍能持續接收事件
+ touchArea.setPointerCapture(e.pointerId);
+
+});
+
+touchArea.addEventListener("pointermove",e=>{
+
+ if(!dragging)return;
+
+ if(e.pointerId!==activePointer)return;
+
+ e.preventDefault();
+
+ const deltaX=e.clientX-lastX;
+ const deltaY=e.clientY-lastY;
+
+ // 左右滑動：左右旋轉
+ cameraY+=deltaX*SENSITIVITY;
+
+ // 上下滑動：上下旋轉
+ cameraX-=deltaY*SENSITIVITY;
+
+ lastX=e.clientX;
+ lastY=e.clientY;
+
+ camera();
+
+});
+
+function stopDragging(){
+
+ dragging=false;
+ activePointer=null;
+
+ touchArea.classList.remove("active");
+
+}
+
+touchArea.addEventListener("pointerup",e=>{
+
+ if(e.pointerId!==activePointer)return;
+
+ stopDragging();
+
+});
+
+touchArea.addEventListener("pointercancel",stopDragging);
+
+touchArea.addEventListener("lostpointercapture",()=>{
+ stopDragging();
+});
+
+
+/* =====================================
+   8. 轉動設定
+===================================== */
+
+function moveInfo(move){
+
+ const face=move[0];
+
+ const axis={
+  R:"x",L:"x",
+  U:"y",D:"y",
+  F:"z",B:"z"
+ }[face];
+
+ const layer={
+  R:1,L:-1,
+  U:1,D:-1,
+  F:1,B:-1
+ }[face];
+
+ let angle={
+  R:-90,
+  L:90,
+  U:90,
+  D:-90,
+  F:-90,
+  B:90
+ }[face];
+
+ if(move.includes("'")){
+  angle=-angle;
+ }
+
+ if(move.includes("2")){
+  angle=180;
+ }
+
+ return {axis,layer,angle};
+}
+
+
+/* =====================================
+   9. 更新小方塊資料
+===================================== */
+
+function applyMove(move){
+
+ const {axis,layer,angle}=moveInfo(move);
+
+ const m=rotation(axis,angle);
+
+ const index={
+  x:0,y:1,z:2
+ }[axis];
+
+ pieces.forEach(p=>{
+
+  if(p.pos[index]===layer){
+
+   p.pos=clean(vector(m,p.pos));
+
+   p.ori=multiply(m,p.ori);
+
+   // 不修改原始顏色
+   // 不重新分配貼紙
+
+  }
+
+ });
+}
+
+
+/* =====================================
+   10. 轉動動畫
+===================================== */
+
+function animateMove(move){
+
+ return new Promise(resolve=>{
+
+  const {axis,layer,angle}=moveInfo(move);
+
+  const index={
+   x:0,y:1,z:2
+  }[axis];
+
+  const selected=pieces.filter(p=>
+   p.pos[index]===layer
+  );
+
+  const unselected=pieces.filter(p=>
+   p.pos[index]!==layer
+  );
+
+  world.innerHTML="";
+
+  unselected.forEach(p=>{
+   addCubie(p,world);
+  });
+
+  const group=document.createElement("div");
+  group.className="layer";
+
+  selected.forEach(p=>{
+   addCubie(p,group);
+  });
+
+  world.appendChild(group);
+
+  group.style.transform="none";
+
+  group.offsetHeight;
+
+  const cssAngle=axis==="y"?angle:-angle;
+
+  let finished=false;
+  let fallback;
+
+  function complete(){
+
+   if(finished)return;
+
+   finished=true;
+
+   clearTimeout(fallback);
+
+   applyMove(move);
+
+   render();
+
+   resolve();
+  }
+
+  group.addEventListener("transitionend",e=>{
+
+   if(e.target===group){
+    complete();
+   }
+
+  });
+
+  requestAnimationFrame(()=>{
+
+   group.style.transform=
+    `rotate${axis.toUpperCase()}(${cssAngle}deg)`;
+
+  });
+
+  fallback=setTimeout(complete,600);
+
+ });
+}
+
+
+/* =====================================
+   11. 計時功能
+===================================== */
+
+function startTimer(){
+
+ if(started)return;
+
+ started=true;
+
+ const start=Date.now()-seconds*1000;
+
+ timer=setInterval(()=>{
+
+  seconds=Math.floor((Date.now()-start)/1000);
+
+  showTime();
+
+ },250);
+}
+
+function stopTimer(){
+
+ clearInterval(timer);
+
+ timer=null;
+ started=false;
+}
+
+function showTime(){
+
+ document.getElementById("timer").textContent=
+  String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+  String(seconds%60).padStart(2,"0");
+}
+
+function update(){
+
+ document.getElementById("steps").textContent=steps;
+}
+
+
+/* =====================================
+   12. 按鈕控制
+===================================== */
+
+function buttonsDisabled(value){
+
+ document.querySelectorAll("button").forEach(b=>{
+  b.disabled=value;
+ });
+}
+
+
+/* =====================================
+   13. 隨機打亂
+===================================== */
+
+const moveNames=["U","D","R","L","F","B"];
+
+function randomMoves(){
+
+ const result=[];
+ let last="";
+
+ for(let i=0;i<20;i++){
+
+  let f;
+
+  do{
+   f=moveNames[Math.floor(Math.random()*6)];
+  }while(f===last);
+
+  last=f;
+
+  result.push(
+   f+["","'","2"][Math.floor(Math.random()*3)]
+  );
+
+ }
+
+ return result;
+}
+
+async function shuffle(){
+
+ if(busy)return;
+
+ busy=true;
+ stopDragging();
+ buttonsDisabled(true);
+
+ stopTimer();
+
+ createPieces();
+
+ scramble=randomMoves();
+
+ history=[];
+
+ steps=0;
+ seconds=0;
+
+ showTime();
+ update();
+
+ scramble.forEach(applyMove);
+
+ render();
+
+ document.getElementById("formula").textContent=
+  scramble.join(" ");
+
+ document.getElementById("msg").textContent=
+  "已完成隨機打亂！開始挑戰吧！";
+
+ busy=false;
+ buttonsDisabled(false);
+}
+
+
+/* =====================================
+   14. 手動轉動
+===================================== */
+
+async function turn(move){
+
+ if(busy)return;
+
+ busy=true;
+ buttonsDisabled(true);
+
+ startTimer();
+
+ await animateMove(move);
+
+ history.push(move);
+
+ steps++;
+
+ update();
+
+ document.getElementById("msg").textContent=
+  "已轉動 "+move;
+
+ busy=false;
+ buttonsDisabled(false);
+}
+
+
+/* =====================================
+   15. 復原
+===================================== */
+
+function inverse(move){
+
+ if(move.endsWith("2"))return move;
+
+ return move.endsWith("'")
+  ?move.slice(0,-1)
+  :move+"'";
+}
+
+async function undo(){
+
+ if(busy||!history.length)return;
+
+ const m=history.pop();
+
+ busy=true;
+ buttonsDisabled(true);
+
+ await animateMove(inverse(m));
+
+ steps=Math.max(0,steps-1);
+
+ update();
+
+ document.getElementById("msg").textContent=
+  "已復原 "+m;
+
+ busy=false;
+ buttonsDisabled(false);
+}
+
+
+/* =====================================
+   16. 重新開始
+===================================== */
+
+function reset(){
+
+ if(busy)return;
+
+ busy=true;
+ buttonsDisabled(true);
+
+ stopDragging();
+
+ createPieces();
+
+ scramble.forEach(applyMove);
+
+ history=[];
+
+ steps=0;
+ seconds=0;
+
+ stopTimer();
+
+ showTime();
+ update();
+
+ render();
+
+ document.getElementById("msg").textContent=
+  "已恢復本次打亂狀態。";
+
+ busy=false;
+ buttonsDisabled(false);
+}
+
+
+/* =====================================
+   17. 完成計時
+===================================== */
+
+function finish(){
+
+ if(busy)return;
+
+ stopTimer();
+
+ document.getElementById("msg").textContent=
+  "計時停止！步數："+steps+
+  "，時間："+document.getElementById("timer").textContent;
+}
+
+
+/* =====================================
+   18. 建立18個操作按鈕
+===================================== */
+
+const moveArea=document.getElementById("moves");
+
+[
+ "U","U'","U2",
+ "D","D'","D2",
+ "R","R'","R2",
+ "L","L'","L2",
+ "F","F'","F2",
+ "B","B'","B2"
+].forEach(m=>{
+
+ const b=document.createElement("button");
+
+ b.textContent=m;
+
+ b.onclick=()=>turn(m);
+
+ moveArea.appendChild(b);
+});
+
+
+/* =====================================
+   19. 事件
+===================================== */
+
+document.getElementById("shuffle").onclick=shuffle;
+document.getElementById("reset").onclick=reset;
+document.getElementById("undo").onclick=undo;
+document.getElementById("finish").onclick=finish;
+
+
+/* =====================================
+   20. 啟動
+===================================== */
+
+createPieces();
+
+render();
+
+shuffle();
+
+</script>
+</body>
+</html>
