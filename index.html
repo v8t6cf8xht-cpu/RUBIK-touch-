@@ -503,64 +503,50 @@ scene.addEventListener("pointercancel",()=>{
 
 function makeMove(panel,depth,direction){
 
- const view=getViewAxes();
+  const view=getViewAxes();
 
- let rotateInfo;
- let sliceInfo;
- let layer;
+  // 每一組按鈕都必須「沿著所選層的法線」旋轉。
+  // sliceAxis 與 axis 不可不同，否則選中的層會沿錯誤方向飛出，
+  // 造成整個面錯位、透明或看起來像 Z 軸亂轉。
+  let rotateInfo;
+  let layer;
 
- if(panel==="P"){
+  if(panel==="P"){
+    // P1 / P2 / P3：由畫面上方往下數三個水平層
+    rotateInfo=axisInfo(view.P);
+    layer=rotateInfo.sign*(1-depth);
+  }else if(panel==="F"){
+    // F1 / F2 / F3：由目前畫面前方往後數三個平行層
+    rotateInfo=axisInfo(view.F);
+    layer=rotateInfo.sign*(depth-1);
+  }else if(panel==="R"){
+    // R1 / R2 / R3：維持原本按鈕位置與層位定義
+    rotateInfo=axisInfo(view.R);
+    layer=rotateInfo.sign*(depth-1);
+  }
 
-  rotateInfo=axisInfo(view.P);
-  sliceInfo=rotateInfo;
+  // P 使用左右箭頭；F、R 使用上下箭頭。
+  let angle;
+  if(panel==="P"){
+    angle=direction*rotateInfo.sign*90;
+  }else{
+    angle=-direction*rotateInfo.sign*90;
+  }
 
-  layer=sliceInfo.sign*(1-depth);
+  // R1 與 R3 的轉動方向互換，但不交換按鈕位置或選取層。
+  if(panel==="R" && (depth===0 || depth===2)){
+    angle=-angle;
+  }
 
- }
-
- if(panel==="F"){
-
-  rotateInfo=axisInfo(view.UP);
-  sliceInfo=axisInfo(view.F);
-
-  // F1左、F2中、F3右
-  layer=sliceInfo.sign*(depth-1);
-
- }
-
- if(panel==="R"){
-
-  rotateInfo=axisInfo(view.UP);
-  sliceInfo=axisInfo(view.R);
-
-  // R1與R3位置對調
-  layer=sliceInfo.sign*(depth-1);
-
- }
-
- // P 左右方向反轉
- let angle;
-
- if(panel==="P"){
-
-  angle=direction*rotateInfo.sign*90;
-
- }else{
-
-  angle=-direction*rotateInfo.sign*90;
-
- }
-
- return {
-  axis:rotateInfo.axis,
-  sliceAxis:sliceInfo.axis,
-  layer,
-  angle,
-  panel,
-  depth,
-  direction
- };
-
+  return {
+    axis:rotateInfo.axis,
+    sliceAxis:rotateInfo.axis,
+    layer,
+    angle,
+    panel,
+    depth,
+    direction
+  };
 }
 
 
