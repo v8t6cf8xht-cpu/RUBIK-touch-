@@ -526,12 +526,17 @@ function makeMove(panel,depth,direction){
   }
 
   // P 使用左右箭頭；F、R 使用上下箭頭。
-  let angle;
-  if(panel==="P"){
-    angle=direction*rotateInfo.sign*90;
-  }else{
-    angle=-direction*rotateInfo.sign*90;
-  }
+  let actualDirection = direction;
+
+if(panel==="R" && (depth===0 || depth===2)){
+  actualDirection = -direction;
+}
+
+if(panel==="P"){
+  angle=actualDirection*rotateInfo.sign*90;
+}else{
+  angle=-actualDirection*rotateInfo.sign*90;
+}
 
   // R1 與 R3 的轉動方向互換，但不交換按鈕位置或選取層。
   if(panel==="R" && (depth===0 || depth===2)){
