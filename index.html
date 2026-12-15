@@ -8,214 +8,86 @@
 
 <style>
 *{box-sizing:border-box}
-
 body{
- margin:0;padding:8px;
- background:#111827;color:white;
- font-family:Arial,"Microsoft JhengHei",sans-serif;
- text-align:center;
+ margin:0;padding:8px;background:#111827;color:white;
+ font-family:Arial,"Microsoft JhengHei",sans-serif;text-align:center;
 }
-
 main{max-width:550px;margin:auto}
 h1{font-size:23px;margin:7px 0 2px}
 small{color:#aabbd0;line-height:1.5}
-
-.panel{
- background:#243247;border-radius:12px;
- padding:8px;margin:7px 0;
-}
-
+.panel{background:#243247;border-radius:12px;padding:8px;margin:7px 0}
 .scene{
- width:100%;height:205px;
- display:flex;justify-content:center;align-items:center;
- perspective:850px;touch-action:none;
- cursor:grab;overflow:hidden;
+ width:100%;height:205px;display:flex;
+ justify-content:center;align-items:center;
+ perspective:850px;touch-action:none;cursor:grab;overflow:hidden;
 }
 .scene:active{cursor:grabbing}
-
-.world{
- width:0;height:0;position:relative;
- transform-style:preserve-3d;
-}
-
+.world{width:0;height:0;position:relative;transform-style:preserve-3d}
 .layer{
- position:absolute;width:0;height:0;
- transform-style:preserve-3d;
- transform-origin:0 0 0;
- transition:transform .32s ease;
+ position:absolute;width:0;height:0;transform-style:preserve-3d;
+ transform-origin:0 0 0;transition:transform .32s ease;
 }
-
 .cubie{
- position:absolute;width:42px;height:42px;
- left:-21px;top:-21px;
+ position:absolute;width:42px;height:42px;left:-21px;top:-21px;
  transform-style:preserve-3d;
 }
-
 .side{
- position:absolute;width:42px;height:42px;
- background:#111820;
- border:1px solid #080d14;
- display:flex;align-items:center;justify-content:center;
- backface-visibility:hidden;
+ position:absolute;width:42px;height:42px;background:#111820;
+ border:1px solid #080d14;display:flex;
+ align-items:center;justify-content:center;backface-visibility:hidden;
 }
-
 .front{transform:translateZ(21px)}
 .back{transform:rotateY(180deg) translateZ(21px)}
 .right{transform:rotateY(90deg) translateZ(21px)}
 .left{transform:rotateY(-90deg) translateZ(21px)}
 .top{transform:rotateX(90deg) translateZ(21px)}
 .bottom{transform:rotateX(-90deg) translateZ(21px)}
-
 .sticker{
  width:36px;height:36px;border-radius:4px;
  border:1px solid rgba(0,0,0,.35);
  box-shadow:inset 0 0 2px rgba(255,255,255,.3);
 }
-
-.move-title{
- color:#5ee1ff;font-size:17px;
- font-weight:bold;margin:7px 0 3px;
-}
-.move-subtitle{
- font-size:11px;color:#aabbd0;margin-bottom:6px;
-}
-
-.control-panel{
- background:#243247;border-radius:10px;
- padding:7px;margin:5px 0;
-}
-
-.control-heading{
- display:flex;align-items:center;
- justify-content:space-between;margin-bottom:5px;
-}
+.move-title{color:#5ee1ff;font-size:17px;font-weight:bold;margin:7px 0 3px}
+.move-subtitle{font-size:11px;color:#aabbd0;margin-bottom:6px}
+.control-panel{background:#243247;border-radius:10px;padding:7px;margin:5px 0}
+.control-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
 .control-heading strong{font-size:15px}
 .control-heading small{font-size:10px}
-
 .p-panel{border-left:3px solid #3988ed}
 .f-panel{border-left:3px solid #e5a33b}
 .r-panel{border-left:3px solid #13a66c}
-
-.control-grid{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:5px;
-}
-
-.control-cell{
- background:#34465e;
- border-radius:7px;
- padding:5px 3px;
-}
-
-.cell-name{
- font-size:13px;
- font-weight:bold;
- margin-bottom:4px;
-}
-
-.direction-buttons{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:4px;
-}
-
+.control-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.control-cell{background:#34465e;border-radius:7px;padding:5px 3px}
+.cell-name{font-size:13px;font-weight:bold;margin-bottom:4px}
+.direction-buttons{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .direction-buttons button{
- background:#496482;
- color:white;
- border:1px solid #7189a5;
- border-radius:6px;
- padding:9px 2px;
- font-size:25px;
- font-weight:bold;
- min-height:48px;
- display:flex;
- align-items:center;
- justify-content:center;
- line-height:1;
+ background:#496482;color:white;border:1px solid #7189a5;
+ border-radius:6px;padding:9px 2px;font-size:25px;
+ font-weight:bold;min-height:48px;display:flex;
+ align-items:center;justify-content:center;line-height:1;
 }
-
-.direction-buttons button:active{
- background:#1689d5;
-}
-
-.stats{
- display:flex;
- gap:7px;
- margin-top:7px;
-}
-
-.stat{
- flex:1;
- background:#34465e;
- padding:6px;
- border-radius:8px;
- font-size:12px;
-}
-
-.stat strong{
- display:block;
- color:#5ee1ff;
- font-size:21px;
- margin-top:2px;
-}
-
-.buttons{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:7px;
- margin:7px 0;
-}
-
+.direction-buttons button:active{background:#1689d5}
+.stats{display:flex;gap:7px;margin-top:7px}
+.stat{flex:1;background:#34465e;padding:6px;border-radius:8px;font-size:12px}
+.stat strong{display:block;color:#5ee1ff;font-size:21px;margin-top:2px}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0}
 button{
- border:0;
- border-radius:8px;
- padding:11px 5px;
- font-size:14px;
- font-weight:bold;
- cursor:pointer;
- touch-action:manipulation;
+ border:0;border-radius:8px;padding:11px 5px;
+ font-size:14px;font-weight:bold;cursor:pointer;touch-action:manipulation;
 }
-
-button:disabled{
- opacity:.35;
- cursor:not-allowed;
-}
-
+button:disabled{opacity:.35;cursor:not-allowed}
 .shuffle{background:#13a66c;color:white}
 .reset{background:#e5a33b;color:black}
 .undo{background:#596b83;color:white}
 .finish{background:#3988ed;color:white}
-
-#formula{
- line-height:1.7;
- overflow-wrap:anywhere;
- font-size:12px;
-}
-
-#msg{
- color:#ffd16d;
- min-height:20px;
- margin:6px;
- font-size:13px;
-}
-
+#formula{line-height:1.7;overflow-wrap:anywhere;font-size:12px}
+#msg{color:#ffd16d;min-height:20px;margin:6px;font-size:13px}
 @media(max-width:380px){
-
  .scene{height:185px}
-
  .control-grid{gap:3px}
-
  .control-cell{padding:4px 2px}
-
  .direction-buttons{gap:3px}
-
- .direction-buttons button{
-  padding:8px 1px;
-  min-height:44px;
-  font-size:23px;
- }
-
+ .direction-buttons button{padding:8px 1px;min-height:44px;font-size:23px}
 }
 </style>
 </head>
@@ -234,98 +106,49 @@ button:disabled{
 </div>
 
 <div class="move-title">🎮 九層獨立轉動控制</div>
-
 <div class="move-subtitle">
  P＝目前畫面上方　F＝目前正前方　R＝目前右側
 </div>
 
-<!-- P 面 -->
-
 <div class="control-panel p-panel">
-
  <div class="control-heading">
   <strong style="color:#72b7ff">P｜目前畫面上方</strong>
   <small>水平三層</small>
  </div>
-
  <div class="control-grid" id="pControls"></div>
-
 </div>
 
-<!-- F 面 -->
-
 <div class="control-panel f-panel">
-
  <div class="control-heading">
   <strong style="color:#ffc36b">F｜目前畫面正前方</strong>
   <small>三個平行層</small>
  </div>
-
  <div class="control-grid" id="fControls"></div>
-
 </div>
 
-<!-- R 面 -->
-
 <div class="control-panel r-panel">
-
  <div class="control-heading">
   <strong style="color:#6ee5a2">R｜目前畫面右側</strong>
   <small>三個平行層</small>
  </div>
-
  <div class="control-grid" id="rControls"></div>
-
 </div>
-
-<!-- 步數與計時 -->
 
 <div class="stats">
-
- <div class="stat">
-  步數
-  <strong id="steps">0</strong>
- </div>
-
- <div class="stat">
-  計時
-  <strong id="timer">00:00</strong>
- </div>
-
+ <div class="stat">步數<strong id="steps">0</strong></div>
+ <div class="stat">計時<strong id="timer">00:00</strong></div>
 </div>
-
-<!-- 隨機公式 -->
 
 <div class="panel" style="text-align:left">
-
- <b style="color:#5ee1ff;font-size:13px">
-  🎲 隨機打亂公式
- </b>
-
+ <b style="color:#5ee1ff;font-size:13px">🎲 隨機打亂公式</b>
  <div id="formula">準備中...</div>
-
 </div>
 
-<!-- 功能按鈕 -->
-
 <div class="buttons">
-
- <button class="shuffle" id="shuffle">
-  🎲 隨機打亂
- </button>
-
- <button class="reset" id="reset">
-  ↻ 重新開始
- </button>
-
- <button class="undo" id="undo">
-  ↶ 復原一步
- </button>
-
- <button class="finish" id="finish">
-  ✓ 完成計時
- </button>
-
+ <button class="shuffle" id="shuffle">🎲 隨機打亂</button>
+ <button class="reset" id="reset">↻ 重新開始</button>
+ <button class="undo" id="undo">↶ 復原一步</button>
+ <button class="finish" id="finish">✓ 完成計時</button>
 </div>
 
 <div id="msg">準備開始挑戰！</div>
@@ -341,42 +164,29 @@ button:disabled{
 const GAP=42;
 
 const colors={
- U:"#ffffff",
- D:"#f5df00",
- R:"#e53935",
- L:"#ff8c00",
- F:"#00b85a",
- B:"#075bd5"
+ U:"#ffffff",D:"#f5df00",
+ R:"#e53935",L:"#ff8c00",
+ F:"#00b85a",B:"#075bd5"
 };
 
 const normals={
- U:[0,1,0],
- D:[0,-1,0],
- R:[1,0,0],
- L:[-1,0,0],
- F:[0,0,1],
- B:[0,0,-1]
+ U:[0,1,0],D:[0,-1,0],
+ R:[1,0,0],L:[-1,0,0],
+ F:[0,0,1],B:[0,0,-1]
 };
 
 const faceClass={
- U:"top",
- D:"bottom",
- R:"right",
- L:"left",
- F:"front",
- B:"back"
+ U:"top",D:"bottom",R:"right",
+ L:"left",F:"front",B:"back"
 };
 
 const faceList=["U","D","R","L","F","B"];
 
 let pieces=[];
-
 let cameraX=-25;
 let cameraY=35;
-
 let scramble=[];
 let history=[];
-
 let steps=0;
 let seconds=0;
 let timer=null;
@@ -392,107 +202,52 @@ const scene=document.getElementById("scene");
 ================================= */
 
 function identity(){
-
- return [
-  1,0,0,
-  0,1,0,
-  0,0,1
- ];
-
+ return [1,0,0,0,1,0,0,0,1];
 }
 
 function multiply(a,b){
-
  const c=Array(9).fill(0);
-
  for(let r=0;r<3;r++){
-
   for(let col=0;col<3;col++){
-
    for(let k=0;k<3;k++){
-
-    c[r*3+col]+=
-     a[r*3+k]*b[k*3+col];
-
+    c[r*3+col]+=a[r*3+k]*b[k*3+col];
    }
-
   }
-
  }
-
  return c;
 }
 
 function rotation(axis,angle){
-
  const a=angle*Math.PI/180;
-
  const c=Math.round(Math.cos(a));
  const s=Math.round(Math.sin(a));
 
- if(axis==="x"){
+ if(axis==="x")return [1,0,0,0,c,-s,0,s,c];
+ if(axis==="y")return [c,0,s,0,1,0,-s,0,c];
 
-  return [
-   1,0,0,
-   0,c,-s,
-   0,s,c
-  ];
-
- }
-
- if(axis==="y"){
-
-  return [
-   c,0,s,
-   0,1,0,
-   -s,0,c
-  ];
-
- }
-
- return [
-  c,-s,0,
-  s,c,0,
-  0,0,1
- ];
-
+ return [c,-s,0,s,c,0,0,0,1];
 }
 
 function vector(m,v){
-
  return [
-
   m[0]*v[0]+m[1]*v[1]+m[2]*v[2],
-
   m[3]*v[0]+m[4]*v[1]+m[5]*v[2],
-
   m[6]*v[0]+m[7]*v[1]+m[8]*v[2]
-
  ];
-
 }
 
 function clean(v){
-
  return v.map(n=>Math.round(n));
-
 }
 
 function cssMatrix(m){
-
  const sign=[1,-1,1];
-
  const n=Array(9).fill(0);
 
  for(let r=0;r<3;r++){
-
   for(let c=0;c<3;c++){
-
-   n[r*3+c]=
-    m[r*3+c]*sign[r]*sign[c];
-
+   n[r*3+c]=m[r*3+c]*sign[r]*sign[c];
   }
-
  }
 
  return `matrix3d(
@@ -501,134 +256,70 @@ function cssMatrix(m){
  ${n[2]},${n[5]},${n[8]},0,
  0,0,0,1
  )`;
-
 }
 
 
 /* =================================
-   3. 目前視角轉換系統
+   3. 視角運算
 ================================= */
 
 function floatRotation(axis,angle){
-
  const a=angle*Math.PI/180;
-
  const c=Math.cos(a);
  const s=Math.sin(a);
 
  if(axis==="x"){
-
-  return [
-   1,0,0,
-   0,c,-s,
-   0,s,c
-  ];
-
+  return [1,0,0,0,c,-s,0,s,c];
  }
 
  if(axis==="y"){
-
-  return [
-   c,0,s,
-   0,1,0,
-   -s,0,c
-  ];
-
+  return [c,0,s,0,1,0,-s,0,c];
  }
 
- return [
-  c,-s,0,
-  s,c,0,
-  0,0,1
- ];
-
+ return [c,-s,0,s,c,0,0,0,1];
 }
 
 function dot(a,b){
-
- return (
-  a[0]*b[0]+
-  a[1]*b[1]+
-  a[2]*b[2]
- );
-
+ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 }
 
 function cross(a,b){
-
  return [
-
   a[1]*b[2]-a[2]*b[1],
-
   a[2]*b[0]-a[0]*b[2],
-
   a[0]*b[1]-a[1]*b[0]
-
  ];
-
 }
 
 function axisInfo(v){
-
  const i=v.findIndex(n=>Math.abs(n)>.5);
-
  return {
-
   axis:["x","y","z"][i],
-
   index:i,
-
   sign:Math.sign(v[i])
-
  };
-
 }
-
-
-/* =================================
-   4. 取得目前畫面方向
-
-   P = 畫面上方
-   F = 畫面正前方的直向分區
-   R = 畫面右側的直向分區
-
-================================= */
 
 function getViewAxes(){
 
  const rx=floatRotation("x",-cameraX);
-
  const ry=floatRotation("y",-cameraY);
-
  const inverse=multiply(ry,rx);
 
- const screenRight=
-  vector(inverse,[1,0,0]);
-
- const screenUp=
-  vector(inverse,[0,1,0]);
-
- const screenFront=
-  vector(inverse,[0,0,1]);
+ const screenRight=vector(inverse,[1,0,0]);
+ const screenUp=vector(inverse,[0,1,0]);
+ const screenFront=vector(inverse,[0,0,1]);
 
  const directions=[
-
-  [1,0,0],
-  [-1,0,0],
-
-  [0,1,0],
-  [0,-1,0],
-
-  [0,0,1],
-  [0,0,-1]
-
+  [1,0,0],[-1,0,0],
+  [0,1,0],[0,-1,0],
+  [0,0,1],[0,0,-1]
  ];
 
  let best=null;
  let bestScore=-Infinity;
 
  for(const right of directions){
-
   for(const up of directions){
 
    if(Math.abs(dot(right,up))>.5)continue;
@@ -636,47 +327,28 @@ function getViewAxes(){
    const front=cross(right,up);
 
    const score=
-
     dot(right,screenRight)+
-
     dot(up,screenUp)+
-
     dot(front,screenFront);
 
    if(score>bestScore){
-
     bestScore=score;
-
-    best={
-     right,
-     up,
-     front
-    };
-
+    best={right,up,front};
    }
-
   }
-
  }
 
  return {
-
-  // P：畫面上方
-  P:axisInfo(best.up),
-
-  // F：畫面正前方，三個直向分區
-  F:axisInfo(best.right),
-
-  // R：畫面右側，三個直向分區
-  R:axisInfo(best.front)
-
+  P:best.up,
+  F:best.right,
+  R:best.front,
+  UP:best.up
  };
-
 }
 
 
 /* =================================
-   5. 建立魔方
+   4. 建立魔方
 ================================= */
 
 function createPieces(){
@@ -684,56 +356,40 @@ function createPieces(){
  pieces=[];
 
  for(let x=-1;x<=1;x++){
-
   for(let y=-1;y<=1;y++){
-
    for(let z=-1;z<=1;z++){
 
     const stickers={};
 
     if(y===1)stickers.U=colors.U;
-
     if(y===-1)stickers.D=colors.D;
-
     if(x===1)stickers.R=colors.R;
-
     if(x===-1)stickers.L=colors.L;
-
     if(z===1)stickers.F=colors.F;
-
     if(z===-1)stickers.B=colors.B;
 
     pieces.push({
-
      pos:[x,y,z],
-
      ori:identity(),
-
      stickers
-
     });
 
    }
-
   }
-
  }
-
 }
 
 
 /* =================================
-   6. 建立小方塊
+   5. 建立小方塊
 ================================= */
 
 function addCubie(p,parent){
 
  const cubie=document.createElement("div");
-
  cubie.className="cubie";
 
  cubie.style.transform=
-
   `translate3d(
    ${p.pos[0]*GAP}px,
    ${-p.pos[1]*GAP}px,
@@ -742,217 +398,199 @@ function addCubie(p,parent){
 
  for(const key of faceList){
 
-  const n=clean(
-   vector(p.ori,normals[key])
-  );
+  const n=clean(vector(p.ori,normals[key]));
 
   let axis=-1;
   let sign=0;
 
   for(let i=0;i<3;i++){
-
    if(n[i]!==0){
-
     axis=i;
     sign=n[i];
-
     break;
-
    }
-
   }
 
   if(axis===-1)continue;
-
   if(p.pos[axis]!==sign)continue;
 
   const side=document.createElement("div");
-
   side.className="side "+faceClass[key];
 
   const color=p.stickers[key];
 
   if(color){
-
    const sticker=document.createElement("div");
-
    sticker.className="sticker";
-
    sticker.style.background=color;
-
    side.appendChild(sticker);
-
   }
 
   cubie.appendChild(side);
-
  }
 
  parent.appendChild(cubie);
-
 }
 
 
 /* =================================
-   7. 繪製
+   6. 繪製
 ================================= */
 
 function render(){
-
  world.innerHTML="";
-
  pieces.forEach(p=>addCubie(p,world));
-
  camera();
-
 }
 
 
 /* =================================
-   8. 整體視角
+   7. 視角控制
 ================================= */
 
 function camera(){
-
  world.style.transform=
-
   `rotateX(${cameraX}deg) rotateY(${cameraY}deg)`;
-
 }
 
 let dragging=false;
-
 let lastX=0;
 let lastY=0;
 
 scene.addEventListener("pointerdown",e=>{
-
  if(busy)return;
-
  dragging=true;
-
  lastX=e.clientX;
  lastY=e.clientY;
-
  scene.setPointerCapture(e.pointerId);
-
 });
 
 scene.addEventListener("pointermove",e=>{
-
  if(!dragging)return;
 
  cameraY+=(e.clientX-lastX)*0.7;
-
  cameraX-=(e.clientY-lastY)*0.7;
 
  lastX=e.clientX;
  lastY=e.clientY;
 
  camera();
-
 });
 
 scene.addEventListener("pointerup",()=>{
-
  dragging=false;
-
 });
 
 scene.addEventListener("pointercancel",()=>{
-
  dragging=false;
-
 });
 
 
 /* =================================
-   9. P / F / R 轉動位置
+   8. 九層轉動設定
 
-   P1~P3：由左至右的水平三層
+   P：旋轉軸與選取軸都是畫面上方
+      左右方向反轉
 
-   F1~F3：正前方由左至右三個直向區域
+   F：旋轉軸為畫面上方
+      選取軸為畫面左右
 
-   R1~R3：右側由左至右三個直向區域
+   R：旋轉軸為畫面上方
+      選取軸為畫面前後
 
-   direction:
-   -1 = 左箭頭或向下箭頭
-    1 = 右箭頭或向上箭頭
-
+   R1、R3：位置對調
 ================================= */
 
 function makeMove(panel,depth,direction){
 
- const config=getViewAxes()[panel];
+ const view=getViewAxes();
 
+ let rotateInfo;
+ let sliceInfo;
  let layer;
 
  if(panel==="P"){
 
-  layer=config.sign*(1-depth);
+  rotateInfo=axisInfo(view.P);
+  sliceInfo=rotateInfo;
+
+  layer=sliceInfo.sign*(1-depth);
 
  }
 
  if(panel==="F"){
 
-  // F1 左、F2 中、F3 右
-  layer=config.sign*(depth-1);
+  rotateInfo=axisInfo(view.UP);
+  sliceInfo=axisInfo(view.F);
+
+  // F1左、F2中、F3右
+  layer=sliceInfo.sign*(depth-1);
 
  }
 
  if(panel==="R"){
 
-  // R1 左、R2 中、R3 右
-  layer=config.sign*(1-depth);
+  rotateInfo=axisInfo(view.UP);
+  sliceInfo=axisInfo(view.R);
+
+  // R1與R3位置對調
+  layer=sliceInfo.sign*(depth-1);
 
  }
 
- // 向上與向下採完全相反的角度
- const angle=
-  -direction*config.sign*90;
+ // P 左右方向反轉
+ let angle;
+
+ if(panel==="P"){
+
+  angle=direction*rotateInfo.sign*90;
+
+ }else{
+
+  angle=-direction*rotateInfo.sign*90;
+
+ }
 
  return {
-
-  axis:config.axis,
-
+  axis:rotateInfo.axis,
+  sliceAxis:sliceInfo.axis,
   layer,
-
   angle,
-
   panel,
-
   depth,
-
   direction
-
  };
 
 }
 
 
 /* =================================
-   10. 更新方塊資料
+   9. 更新方塊資料
+
+   注意：
+   sliceAxis = 選取哪一層
+   axis      = 繞哪一個軸旋轉
+
+   兩者必須分開
 ================================= */
 
 function applyMove(move){
 
- const m=rotation(
-  move.axis,
-  move.angle
- );
+ const m=rotation(move.axis,move.angle);
 
  const index={
-  x:0,
-  y:1,
-  z:2
+  x:0,y:1,z:2
  }[move.axis];
+
+ const sliceIndex={
+  x:0,y:1,z:2
+ }[move.sliceAxis];
 
  pieces.forEach(p=>{
 
-  if(p.pos[index]===move.layer){
+  if(p.pos[sliceIndex]===move.layer){
 
    p.pos=clean(vector(m,p.pos));
-
    p.ori=multiply(m,p.ori);
 
   }
@@ -963,7 +601,10 @@ function applyMove(move){
 
 
 /* =================================
-   11. 動畫
+   10. 動畫
+
+   使用 sliceAxis 選取方塊
+   使用 axis 執行旋轉
 ================================= */
 
 function animateMove(move){
@@ -972,61 +613,50 @@ function animateMove(move){
 
   const {
    axis,
+   sliceAxis,
    layer,
    angle
   }=move;
 
-  const index={
-   x:0,
-   y:1,
-   z:2
-  }[axis];
+  const sliceIndex={
+   x:0,y:1,z:2
+  }[sliceAxis];
 
   const selected=pieces.filter(p=>
-   p.pos[index]===layer
+   p.pos[sliceIndex]===layer
   );
 
   const unselected=pieces.filter(p=>
-   p.pos[index]!==layer
+   p.pos[sliceIndex]!==layer
   );
 
   world.innerHTML="";
 
-  unselected.forEach(p=>
-   addCubie(p,world)
-  );
+  unselected.forEach(p=>addCubie(p,world));
 
   const group=document.createElement("div");
-
   group.className="layer";
 
-  selected.forEach(p=>
-   addCubie(p,group)
-  );
+  selected.forEach(p=>addCubie(p,group));
 
   world.appendChild(group);
 
   group.style.transform="none";
-
   group.offsetHeight;
 
-  const cssAngle=
-   axis==="y"?angle:-angle;
+  const cssAngle=axis==="y"?angle:-angle;
 
   let completed=false;
-
   let fallback;
 
   function complete(){
 
    if(completed)return;
-
    completed=true;
 
    clearTimeout(fallback);
 
    applyMove(move);
-
    render();
 
    resolve();
@@ -1034,19 +664,12 @@ function animateMove(move){
   }
 
   group.addEventListener("transitionend",e=>{
-
-   if(e.target===group){
-
-    complete();
-
-   }
-
+   if(e.target===group)complete();
   });
 
   requestAnimationFrame(()=>{
 
    group.style.transform=
-
     `rotate${axis.toUpperCase()}(${cssAngle}deg)`;
 
   });
@@ -1059,7 +682,7 @@ function animateMove(move){
 
 
 /* =================================
-   12. 計時
+   11. 計時
 ================================= */
 
 function startTimer(){
@@ -1072,10 +695,7 @@ function startTimer(){
 
  timer=setInterval(()=>{
 
-  seconds=Math.floor(
-   (Date.now()-start)/1000
-  );
-
+  seconds=Math.floor((Date.now()-start)/1000);
   showTime();
 
  },250);
@@ -1085,9 +705,7 @@ function startTimer(){
 function stopTimer(){
 
  clearInterval(timer);
-
  timer=null;
-
  started=false;
 
 }
@@ -1095,24 +713,19 @@ function stopTimer(){
 function showTime(){
 
  document.getElementById("timer").textContent=
-
   String(Math.floor(seconds/60)).padStart(2,"0")+
-
   ":"+
-
   String(seconds%60).padStart(2,"0");
 
 }
 
 function update(){
-
  document.getElementById("steps").textContent=steps;
-
 }
 
 
 /* =================================
-   13. 手動轉動
+   12. 手動轉動
 ================================= */
 
 async function turnSlice(panel,depth,direction){
@@ -1121,11 +734,7 @@ async function turnSlice(panel,depth,direction){
 
  busy=true;
 
- const move=makeMove(
-  panel,
-  depth,
-  direction
- );
+ const move=makeMove(panel,depth,direction);
 
  try{
 
@@ -1136,11 +745,9 @@ async function turnSlice(panel,depth,direction){
   history.push(move);
 
   steps++;
-
   update();
 
   document.getElementById("msg").textContent=
-
    panel+(depth+1)+" 已完成轉動";
 
  }catch(error){
@@ -1148,7 +755,6 @@ async function turnSlice(panel,depth,direction){
   console.error(error);
 
   document.getElementById("msg").textContent=
-
    "轉動發生錯誤，請重新操作";
 
  }finally{
@@ -1161,118 +767,57 @@ async function turnSlice(panel,depth,direction){
 
 
 /* =================================
-   14. 建立18個按鈕
+   13. 建立18個按鈕
 
    P：← →
-
    F：↓ ↑
-
    R：↓ ↑
-
-   全部白色箭頭
-
 ================================= */
 
 function buildControls(){
 
  const configs=[
-
-  {
-   panel:"P",
-   id:"pControls"
-  },
-
-  {
-   panel:"F",
-   id:"fControls"
-  },
-
-  {
-   panel:"R",
-   id:"rControls"
-  }
-
+  {panel:"P",id:"pControls"},
+  {panel:"F",id:"fControls"},
+  {panel:"R",id:"rControls"}
  ];
 
  configs.forEach(config=>{
 
-  const area=document.getElementById(
-   config.id
-  );
-
+  const area=document.getElementById(config.id);
   area.innerHTML="";
 
   for(let i=0;i<3;i++){
 
    const cell=document.createElement("div");
-
    cell.className="control-cell";
 
    const name=document.createElement("div");
-
    name.className="cell-name";
-
-   name.textContent=
-    config.panel+(i+1);
+   name.textContent=config.panel+(i+1);
 
    const directions=document.createElement("div");
-
    directions.className="direction-buttons";
 
-   let arrows;
-
-   if(config.panel==="P"){
-
-    arrows=[
-
-     {
-      symbol:"←",
-      direction:-1
-     },
-
-     {
-      symbol:"→",
-      direction:1
-     }
-
-    ];
-
-   }else{
-
-    arrows=[
-
-     {
-      symbol:"↓",
-      direction:-1
-     },
-
-     {
-      symbol:"↑",
-      direction:1
-     }
-
-    ];
-
-   }
+   const arrows=config.panel==="P"
+    ?[
+      {symbol:"←",direction:-1},
+      {symbol:"→",direction:1}
+     ]
+    :[
+      {symbol:"↓",direction:-1},
+      {symbol:"↑",direction:1}
+     ];
 
    arrows.forEach(item=>{
 
     const btn=document.createElement("button");
-
     btn.className="turn-btn";
-
     btn.textContent=item.symbol;
-
     btn.style.color="#ffffff";
 
     btn.onclick=()=>{
-
-     turnSlice(
-      config.panel,
-      i,
-      item.direction
-     );
-
+     turnSlice(config.panel,i,item.direction);
     };
 
     directions.appendChild(btn);
@@ -1280,9 +825,7 @@ function buildControls(){
    });
 
    cell.appendChild(name);
-
    cell.appendChild(directions);
-
    area.appendChild(cell);
 
   }
@@ -1293,17 +836,14 @@ function buildControls(){
 
 
 /* =================================
-   15. 隨機打亂
+   14. 隨機打亂
 ================================= */
 
-const moveNames=[
- "U","D","R","L","F","B"
-];
+const moveNames=["U","D","R","L","F","B"];
 
 function randomMoves(){
 
  const result=[];
-
  let last="";
 
  for(let i=0;i<20;i++){
@@ -1311,23 +851,13 @@ function randomMoves(){
   let f;
 
   do{
-
-   f=moveNames[
-    Math.floor(Math.random()*6)
-   ];
-
+   f=moveNames[Math.floor(Math.random()*6)];
   }while(f===last);
 
   last=f;
 
   result.push(
-
-   f+[
-    "",
-    "'",
-    "2"
-   ][Math.floor(Math.random()*3)]
-
+   f+["","'","2"][Math.floor(Math.random()*3)]
   );
 
  }
@@ -1341,62 +871,31 @@ function applyStandardMove(move){
  const face=move[0];
 
  const axis={
-
-  R:"x",
-  L:"x",
-
-  U:"y",
-  D:"y",
-
-  F:"z",
-  B:"z"
-
+  R:"x",L:"x",
+  U:"y",D:"y",
+  F:"z",B:"z"
  }[face];
 
  const layer={
-
-  R:1,
-  L:-1,
-
-  U:1,
-  D:-1,
-
-  F:1,
-  B:-1
-
+  R:1,L:-1,
+  U:1,D:-1,
+  F:1,B:-1
  }[face];
 
  let angle={
-
-  R:-90,
-  L:90,
-
-  U:90,
-  D:-90,
-
-  F:-90,
-  B:90
-
+  R:-90,L:90,
+  U:90,D:-90,
+  F:-90,B:90
  }[face];
 
- if(move.includes("'")){
-
-  angle=-angle;
-
- }
-
- if(move.includes("2")){
-
-  angle=180;
-
- }
+ if(move.includes("'"))angle=-angle;
+ if(move.includes("2"))angle=180;
 
  applyMove({
-
   axis,
+  sliceAxis:axis,
   layer,
   angle
-
  });
 
 }
@@ -1414,15 +913,12 @@ async function shuffle(){
   createPieces();
 
   scramble=randomMoves();
-
   history=[];
 
   steps=0;
-
   seconds=0;
 
   showTime();
-
   update();
 
   scramble.forEach(applyStandardMove);
@@ -1430,11 +926,9 @@ async function shuffle(){
   render();
 
   document.getElementById("formula").textContent=
-
    scramble.join(" ");
 
   document.getElementById("msg").textContent=
-
    "已完成打亂，開始挑戰！";
 
  }finally{
@@ -1447,7 +941,7 @@ async function shuffle(){
 
 
 /* =================================
-   16. 復原
+   15. 復原
 ================================= */
 
 async function undo(){
@@ -1459,13 +953,9 @@ async function undo(){
  const move=history.pop();
 
  const reverse={
-
   ...move,
-
   angle:-move.angle,
-
   direction:-move.direction
-
  };
 
  try{
@@ -1473,11 +963,9 @@ async function undo(){
   await animateMove(reverse);
 
   steps=Math.max(0,steps-1);
-
   update();
 
   document.getElementById("msg").textContent=
-
    "已復原 "+move.panel+(move.depth+1);
 
  }finally{
@@ -1490,7 +978,7 @@ async function undo(){
 
 
 /* =================================
-   17. 重新開始
+   16. 重新開始
 ================================= */
 
 function reset(){
@@ -1508,19 +996,15 @@ function reset(){
   history=[];
 
   steps=0;
-
   seconds=0;
 
   stopTimer();
 
   showTime();
-
   update();
-
   render();
 
   document.getElementById("msg").textContent=
-
    "已恢復本次打亂狀態";
 
  }finally{
@@ -1533,7 +1017,7 @@ function reset(){
 
 
 /* =================================
-   18. 完成計時
+   17. 完成計時
 ================================= */
 
 function finish(){
@@ -1543,37 +1027,29 @@ function finish(){
  stopTimer();
 
  document.getElementById("msg").textContent=
-
   "完成！步數："+steps+
-
   "，時間："+document.getElementById("timer").textContent;
 
 }
 
 
 /* =================================
-   19. 事件
+   18. 事件
 ================================= */
 
 document.getElementById("shuffle").onclick=shuffle;
-
 document.getElementById("reset").onclick=reset;
-
 document.getElementById("undo").onclick=undo;
-
 document.getElementById("finish").onclick=finish;
 
 
 /* =================================
-   20. 啟動
+   19. 啟動
 ================================= */
 
 buildControls();
-
 createPieces();
-
 render();
-
 shuffle();
 
 </script>
